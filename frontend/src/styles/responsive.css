@@ -1,0 +1,37 @@
+@media (max-width:1050px) {
+ :root { --space:24px; }
+ .nav-inner { gap:12px; }
+ .site-nav nav { gap:12px; }
+ .site-nav .button { padding-inline:11px; }
+ .doctor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:900px) {
+ .nav-inner { flex-wrap:wrap; min-height:68px; padding-block:10px; }
+ .menu-button { display:inline-flex; }
+ .site-nav { flex-basis:100%; display:none; align-items:stretch; padding-bottom:12px; }
+ .site-nav.open,.site-nav nav { display:grid; }
+ .site-nav nav { margin-inline:0; gap:0; }
+ .site-nav nav a { padding-inline:8px; }
+ .portal { grid-template-columns:minmax(0,1fr); }
+ .portal-sidebar { display:none; }
+ .portal-menu.button { display:inline-flex; }
+}
+@media (max-width:680px) {
+ :root { --space:16px; }
+ .hero-grid,.editorial,.auth-split,.message-layout,.dashboard-grid,.doctor-grid { grid-template-columns:minmax(0,1fr); }
+ .hero-grid { gap:24px; }
+ .hero-copy h1 { max-width:15ch; }
+ .feature-grid,.footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+ .form-grid { grid-template-columns:minmax(0,1fr); }
+ .auth-photo { order:1; min-height:270px; border-radius:0 0 16px 16px; }
+ .login-panel { border-radius:16px 16px 0 0; }
+ .portal-header { font-size:.87rem; }
+}
+@media (max-width:410px) {
+ .feature-grid { grid-template-columns:minmax(0,1fr); }
+ .footer-grid { grid-template-columns:minmax(0,1fr); }
+ .details div { grid-template-columns:minmax(0,1fr); gap:2px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
+}

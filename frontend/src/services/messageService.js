@@ -1,0 +1,2 @@
+import { post, id, resource } from './api';
+export const messageService = { ...resource('/conversations'), send: (key, data) => post('/conversations/' + id(key) + '/messages', data), subscribe(key, onUpdate) { const url = import.meta.env.VITE_API_BASE_URL; if (!url || !window.EventSource) return () => {}; const stream = new EventSource(url.replace(/\/$/, '') + '/conversations/' + id(key) + '/events', { withCredentials: true }); stream.addEventListener('message', onUpdate); return () => stream.close(); } };

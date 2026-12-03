@@ -1,0 +1,7 @@
+:root {
+ --green:#246B45; --secondary:#398456; --forest:#173C2B; --sage:#DDEBE3; --cream:#F8F6EF;
+ --gold:#C5A059; --page:#F7F9F7; --white:#FFFFFF; --text:#1F2937; --muted:#64748B; --border:#DCE5DF;
+ --success:#287A4D; --warning:#996515; --error:#B42318; --info:#285B83;
+ --space:32px; --max-width:1280px; --sidebar:250px; --header:72px;
+ --radius:12px; --control-radius:8px; --shadow:0 6px 20px rgba(23,60,43,.06);
+}

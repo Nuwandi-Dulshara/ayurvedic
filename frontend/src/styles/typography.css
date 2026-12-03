@@ -1,0 +1,9 @@
+body { font-family:"Inter Variable",Inter,system-ui,sans-serif; font-size:16px; line-height:1.6; }
+h1,h2,h3,.brand { font-family:"Manrope Variable",Manrope,system-ui,sans-serif; color:var(--forest); }
+h1,h2,h3,p { margin:0; overflow-wrap:anywhere; }
+h1 { font-size:clamp(2rem,4vw,3.5rem); letter-spacing:-.047em; line-height:1.09; font-weight:750; }
+h2 { font-size:clamp(1.65rem,3vw,2.25rem); letter-spacing:-.035em; line-height:1.2; font-weight:750; }
+h3 { font-size:1.2rem; line-height:1.35; letter-spacing:-.02em; }
+p { line-height:1.65; }
+small { font-size:.84rem; }
+.eyebrow { color:var(--green); font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
