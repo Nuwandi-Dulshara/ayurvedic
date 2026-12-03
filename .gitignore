@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local research data and fitted artifacts can contain medical information.
+/machine-learning/datasets/raw/
+/machine-learning/datasets/processed/
+/machine-learning/datasets/splits/
+*.joblib
+*.pkl
