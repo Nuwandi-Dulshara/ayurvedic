@@ -1,5 +1,13 @@
 # AyurGenix AI
 
+AyurGenix AI includes a React frontend for Ayurvedic care coordination and a separate symptom-based prediction research workflow.
+
+## Frontend
+
+The frontend provides the public site and patient, doctor, and administration portals. See the [frontend README](frontend/README.md) for local setup, verification commands, API configuration, and image requirements.
+
+## Stage A research
+
 Stage A studies symptom-based disease prediction as a clinical decision-support research prototype.
 
 ## Research environment
