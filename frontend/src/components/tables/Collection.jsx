@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, DataTable, Feedback, Modal, PageHeader, Pagination, ResourceState, format, items } from '../common/UI';
 import { ActionForm, field } from '../forms/Form';
 export const statusColumn = (name='status',label='Status') => [name,label,value => <Badge>{format(value)}</Badge>];
@@ -22,6 +22,8 @@ export function Collection({title,description,service,columns,detailFields=colum
  const [dialog,setDialog] = useState();
  const load = useCallback(signal => service.list({...staticParams,...filter,page},signal),[service,filter,page,staticParams]);
  const state = useResource(load,JSON.stringify([filter,page,staticParams]));
+ const {reload} = state;
+ useEffect(() => service.subscribeToList?.(reload),[service,reload]);
  const change = values => {setPage(1);setFilter(values);};
  const close = () => setDialog(null);
  const changed = () => {close();state.reload();};

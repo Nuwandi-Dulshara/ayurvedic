@@ -4,6 +4,8 @@ import { Collection, reason, statusColumn } from '../../components/tables/Collec
 import { field } from '../../components/forms/Form';
 import { useResource } from '../../hooks/useResource';
 import { doctorService } from '../../services/doctorService';
+import { medicalRecordService } from '../../services/medicalRecordService';
+import { saveFile } from '../../services/api';
 import { required, consultationType, Schedule } from '../patient/Care';
 const patientColumns = [['id','Patient ID'],['fullName','Patient Name'],['sharedHealthInformation','Shared Health Information'],['lastConsultation','Last Consultation'],['upcomingAppointment','Upcoming Appointment']];
 const patientDetails = [...patientColumns,['sharedSymptoms','Shared Symptoms'],['sharedPredictions','Shared Prediction Results'],['sharedMedicalHistory','Shared Medical History'],['consultationHistory','Consultation History'],['appointmentHistory','Appointment History'],['notes','Doctor Medical Notes']];
@@ -11,11 +13,11 @@ export function DoctorPatients() {
  return <Collection title="My patients" description="Patients who have granted access appear here." service={doctorService.patients} columns={patientColumns} detailFields={patientDetails} />;
 }
 export function DoctorRecords() {
- return <Collection title="Patient health records" service={doctorService.records} columns={[[ 'id','Record ID'],['patientName','Patient'],['title','Record Title'],['date','Date'],statusColumn('sharingStatus','Sharing Status')]} detailFields={[[ 'title','Record Title'],['type','Record Type'],['patientName','Patient'],['consultationId','Consultation'],['description','Shared information']]} />;
+ return <Collection title="Patient health records" service={doctorService.records} columns={[[ 'id','Record ID'],['patientName','Patient'],['title','Record Title'],['date','Date'],statusColumn('sharingStatus','Sharing Status')]} detailFields={[[ 'title','Record Title'],['type','Record Type'],['patientName','Patient'],['consultationId','Consultation'],['description','Shared information']]} actions={[{key:'download',label:'Download record',run:async row => saveFile(await medicalRecordService.download(row.id),row.filename || 'medical-record') }]} />;
 }
 const availabilityFields = [required('date','Available Date','date'),field('weekday','Weekly Availability','select',{options:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']}),required('startTime','Start Time','time'),required('endTime','End Time','time',{validate:(end,values) => !values.startTime || end > values.startTime || 'End time must be after start time.'}),required('appointmentDuration','Appointment Duration (minutes)','number',{min:1}),consultationType];
 const availabilityColumns = [['date','Date'],['weekday','Weekly Availability'],['startTime','Start'],['endTime','End'],['appointmentDuration','Minutes'],['consultationType','Consultation Type'],statusColumn()];
-const availabilityActions = [{key:'remove',label:'Remove Availability'},{key:'block',label:'Block Time Slot',fields:[reason]}];
+const availabilityActions = [{key:'remove',label:'Remove Availability'},{key:'block',label:'Block Time Slot',fields:[reason]},{key:'unblock',label:'Unblock Time Slot'}];
 const loadAvailability = signal => doctorService.availability.list({},signal);
 export function Availability() {
  const [view,setView] = useState('Weekly Availability');

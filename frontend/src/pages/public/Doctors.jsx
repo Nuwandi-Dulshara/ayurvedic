@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { doctorService } from '../../services/doctorService';
 import { safeExternalUrl } from '../../services/api';
 import { useResource } from '../../hooks/useResource';
-import { Badge, Button, Feedback, PageHeader, Pagination, ResourceState, Tabs, format, items } from '../../components/common/UI';
+import { Badge, Button, DataTable, Feedback, PageHeader, Pagination, ResourceState, Tabs, format, items } from '../../components/common/UI';
 const filterFields = [['search','Doctor name'],['specialization','Specialization'],['district','District'],['city','City'],['language','Language'],['availability','Availability'],['consultationFee','Maximum consultation fee']];
 const verified = doctor => doctor.verified === true || doctor.verificationStatus === 'approved';
 export function DoctorCards({ doctors, patient = false }) {
@@ -37,5 +37,10 @@ export function DoctorProfile({patient = false}) {
  const {doctorId} = useParams();
  const load = useCallback(signal => doctorService.publicProfile(doctorId,signal),[doctorId]);
  const state = useResource(load, doctorId);
- return <section className={patient ? undefined : 'wrap section'}><PageHeader title="Doctor profile" /><ResourceState state={state}>{doctor => verified(doctor) ? <><DoctorCards doctors={[doctor]} patient={false} /><section className="panel stack"><h2>Professional registration</h2><p>{format(doctor.registrationNumber)} · {format(doctor.registeringAuthority)}</p><p>{format(doctor.clinicAddress)}</p><Button to={patient ? '/patient/consultations/new?doctorId=' + encodeURIComponent(doctorId) : '/login'}>{patient ? 'Request Consultation' : 'Login to request a consultation'}</Button></section></> : <Feedback title="Profile unavailable">This profile is unavailable in the verified directory.</Feedback>}</ResourceState></section>;
+ return <section className={patient ? undefined : 'wrap section'}><PageHeader title="Doctor profile" /><ResourceState state={state}>{doctor => verified(doctor) ? <><DoctorCards doctors={[doctor]} patient={false} /><section className="panel stack"><h2>Professional registration</h2><p>{format(doctor.registrationNumber)} · {format(doctor.registeringAuthority)}</p><p>{format(doctor.clinicAddress)}</p><Button to={patient ? '/patient/consultations/new?doctorId=' + encodeURIComponent(doctorId) : '/login'}>{patient ? 'Request Consultation' : 'Login to request a consultation'}</Button></section><ProfileSchedule doctorId={doctorId} /></> : <Feedback title="Profile unavailable">This profile is unavailable in the verified directory.</Feedback>}</ResourceState></section>;
+}
+function ProfileSchedule({doctorId}) {
+ const load = useCallback(signal => doctorService.publicAvailability(doctorId,signal),[doctorId]);
+ const state = useResource(load,doctorId);
+ return <section className="panel stack"><h2>Availability</h2><p>Times are shown in Asia/Colombo. Appointment requests are subject to confirmation.</p><ResourceState state={state}>{data => <DataTable rows={items(data)} columns={[[ 'date','Date'],['weekday','Weekday'],['startTime','From'],['endTime','Until'],['consultationType','Consultation Type']]} />}</ResourceState></section>;
 }

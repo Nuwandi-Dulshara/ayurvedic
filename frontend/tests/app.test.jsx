@@ -11,6 +11,7 @@ import { predictionService } from '../src/services/predictionService';
 import { messageService } from '../src/services/messageService';
 import { verificationService } from '../src/services/verificationService';
 import { Photo } from '../src/components/common/Photo';
+import { Wizard } from '../src/components/forms/Form';
 
 function open(path) { return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>); }
 function session(role, verificationStatus = 'approved') {
@@ -75,6 +76,15 @@ describe('public navigation and account forms', () => {
  });
 });
 describe('protected portals', () => {
+ test('review requires a separate confirmation before assessment submission', async () => {
+  const submit = vi.fn();
+  render(<Wizard steps={[{title:'Information',fields:[]}]} label="Save assessment" submit={submit} />);
+  await userEvent.click(screen.getByRole('button',{name:'Review'}));
+  expect(await screen.findByRole('heading',{name:'Review your information'})).toBeVisible();
+  expect(submit).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button',{name:'Save assessment'}));
+  await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+ });
  test('guards anonymous visitors and rejects the wrong role', async () => {
   const anonymous = open('/patient/dashboard');
   expect(await screen.findByRole('heading',{name:'Welcome back'})).toBeVisible();

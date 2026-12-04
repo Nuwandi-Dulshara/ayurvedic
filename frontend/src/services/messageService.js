@@ -1,2 +1,10 @@
-import { post, id, resource } from './api';
-export const messageService = { ...resource('/conversations'), send: (key, data) => post('/conversations/' + id(key) + '/messages', data), subscribe(key, onUpdate) { const url = import.meta.env.VITE_API_BASE_URL; if (!url || !window.EventSource) return () => {}; const stream = new EventSource(url.replace(/\/$/, '') + '/conversations/' + id(key) + '/events', { withCredentials: true }); stream.addEventListener('message', onUpdate); return () => stream.close(); } };
+import { download, id, post, resource, subscribe } from './api';
+
+const path = key => '/conversations/' + id(key);
+export const messageService = {
+  ...resource('/conversations'),
+  send: (key, data) => post(path(key) + '/messages', data),
+  read: key => post(path(key) + '/read'),
+  download: (key, attachment) => download(path(key) + '/attachments/' + id(attachment)),
+  subscribe: (key, onUpdate) => subscribe(path(key) + '/ws', onUpdate),
+};

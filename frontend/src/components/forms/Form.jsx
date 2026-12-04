@@ -45,7 +45,12 @@ export function ActionForm({ fields, submit, label = 'Save changes', initial, ch
   const [state, setState] = useState({});
   return <form noValidate className="stack" onSubmit={form.handleSubmit(async values => {
     setState({});
-    try { const result = await submit(values); setState({ done: true }); onSuccess?.(result); }
+    try {
+      const payload = Object.fromEntries(fields.filter(field => field.name in values).map(field => [field.name, values[field.name]]));
+      const result = await submit(payload);
+      setState({ done: true });
+      onSuccess?.(result);
+    }
     catch (error) { setState({ error }); }
   })}>
     <Fields fields={fields} form={form} />
@@ -67,7 +72,8 @@ export function Wizard({ steps, label, pendingLabel = 'Submitting…', submit, c
   const [error, setError] = useState();
   const review = step === steps.length;
   const current = steps[step];
-  async function next() {
+  async function next(event) {
+    event.preventDefault();
     setError(undefined);
     const additional = dynamicFields?.(step, form) || [];
     if (additional.includes('qualifications') && !form.getValues('qualifications')?.length) {
@@ -86,8 +92,8 @@ export function Wizard({ steps, label, pendingLabel = 'Submitting…', submit, c
     {children?.(step, form)}
     {error && <Feedback kind="error" title="Submission unavailable">{error.message}</Feedback>}
     <div className="actions">{step > 0 && <Button variant="outline" onClick={() => { setError(undefined); setStep(step - 1); }}>Previous</Button>}
-      {review ? <Button type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? pendingLabel : label}</Button> :
-        <Button onClick={next}>{step + 1 === steps.length ? 'Review' : 'Next'}</Button>}</div>
+      {review ? <Button key="submit" type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? pendingLabel : label}</Button> :
+        <Button key="advance" onClick={next}>{step + 1 === steps.length ? 'Review' : 'Next'}</Button>}</div>
     {form.formState.isSubmitting && <progress aria-label={pendingLabel} />}
   </form>;
 }
