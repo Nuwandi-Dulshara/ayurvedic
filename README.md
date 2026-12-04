@@ -1,10 +1,12 @@
 # AyurGenix AI
 
-AyurGenix AI includes a React frontend for Ayurvedic care coordination and a separate symptom-based prediction research workflow.
+AyurGenix AI is a full-stack Ayurvedic care coordination application with a React frontend, a FastAPI backend, and a separate symptom-based prediction research workflow.
 
-## Frontend
+## Application
 
-The frontend provides the public site and patient, doctor, and administration portals. See the [frontend README](frontend/README.md) for local setup, verification commands, API configuration, and image requirements.
+- The public site and patient portal support doctor discovery, health assessments, consultation requests, appointments, and messaging.
+- The doctor portal covers credential verification, availability, and patient care. The administration portal supports account oversight and verification review.
+- For local setup, SQLite migrations, and administrator provisioning, see the [backend setup guide](backend/README.md). For frontend commands and image requirements, see the [frontend guide](frontend/README.md).
 
 ## Stage A research
 

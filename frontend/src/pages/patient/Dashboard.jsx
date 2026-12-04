@@ -2,11 +2,11 @@ import { useAuth } from '../../context/AuthContext';
 import { Button, DataTable, PageHeader, ResourceState, SummaryCard, items } from '../../components/common/UI';
 import { Photo } from '../../components/common/Photo';
 import { ActionForm, field } from '../../components/forms/Form';
-import { RecordDetails } from '../../components/tables/Collection';
+import { BusyAction, RecordDetails } from '../../components/tables/Collection';
 import { useResource } from '../../hooks/useResource';
 import { patientService } from '../../services/patientService';
 import { doctorService } from '../../services/doctorService';
-import { patch } from '../../services/api';
+import { get, patch, request } from '../../services/api';
 import { required } from './Care';
 const patientMetrics = [['predictions','Health Predictions'],['consultationRequests','Consultation Requests'],['upcomingAppointments','Upcoming Appointments'],['unreadMessages','Unread Messages']];
 const doctorMetrics = [['totalPatients','Total Assigned Patients'],['pendingRequests','Pending Consultation Requests'],['acceptedConsultations','Accepted Consultations'],['todayAppointments',"Today's Appointments"],['upcomingAppointments','Upcoming Appointments'],['completedConsultations','Completed Consultations'],['unreadMessages','Unread Messages']];
@@ -31,8 +31,12 @@ export function Profile({doctor=false}) {
 }
 export function Settings() {
  const {logout} = useAuth();
- return <div className="stack"><PageHeader title="Settings" /><section className="panel stack"><h2>Account security</h2><ActionForm label="Change password" fields={[required('currentPassword','Current password','password'),required('newPassword','New password','password',{minLength:8}),required('confirm','Confirm new password','password',{validate:(value,values) => value === values.newPassword || 'Passwords must match.'})]} submit={({currentPassword,newPassword}) => patch('/account/password',{currentPassword,newPassword})} /></section><section className="panel stack"><h2>Notification and privacy preferences</h2><Preferences /></section><section className="panel stack"><h2>Session</h2><ActionForm label="Logout" fields={[]} submit={logout} /></section></div>;
+ return <div className="stack"><PageHeader title="Settings" /><section className="panel stack"><h2>Account security</h2><ActionForm label="Change password" fields={[required('currentPassword','Current password','password'),required('newPassword','New password','password',{minLength:8}),required('confirm','Confirm new password','password',{validate:(value,values) => value === values.newPassword || 'Passwords must match.'})]} submit={({currentPassword,newPassword}) => patch('/account/password',{currentPassword,newPassword})} /></section><section className="panel stack"><h2>Notification and privacy preferences</h2><Preferences /></section><section className="panel stack"><h2>Active sessions</h2><Sessions /><ActionForm label="Logout" fields={[]} submit={logout} /></section></div>;
 }
-import { get } from '../../services/api';
 const loadPreferences = signal => get('/account/preferences',undefined,signal);
 function Preferences() { const state = useResource(loadPreferences);return <ResourceState state={state}>{data => <ActionForm fields={[field('emailUpdates','Email updates','checkbox'),field('appointmentReminders','Appointment reminders','checkbox'),field('sharingNotifications','Sharing notifications','checkbox')]} initial={data} submit={values => patch('/account/preferences',values)} onSuccess={state.reload} />}</ResourceState>; }
+const loadSessions = signal => get('/account/sessions',undefined,signal);
+function Sessions() {
+ const state = useResource(loadSessions);
+ return <ResourceState state={state}>{data => <DataTable rows={items(data)} columns={[[ 'createdAt','Signed in'],['expiresAt','Expires'],['current','Current session']]} actions={row => !row.current && <BusyAction onAction={async () => {await request('delete','/account/sessions/' + encodeURIComponent(row.id));state.reload();}}>Revoke session</BusyAction>} />}</ResourceState>;
+}

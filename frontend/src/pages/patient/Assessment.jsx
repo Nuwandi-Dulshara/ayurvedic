@@ -9,21 +9,22 @@ import { predictionService } from '../../services/predictionService';
 import { gender } from '../auth/AuthPages';
 const text = (name,label) => field(name,label,'textarea');
 export function assessmentPayload(values) {
- const {mainSymptoms,additionalSymptoms,pregnancyStatus,...context} = values;
- return { modelInput:{Symptoms:[mainSymptoms,additionalSymptoms].map(value => value?.trim()).filter(Boolean).join('; ')}, safetyScreening:{pregnancyStatus}, context };
+ const {mainSymptoms,additionalSymptoms,pregnancyStatus,consent,...context} = values;
+ return { modelInput:{Symptoms:[mainSymptoms,additionalSymptoms].map(value => value?.trim()).filter(Boolean).join('; ')}, safetyScreening:{pregnancyStatus}, context, ...(consent === true ? {consent} : {}) };
 }
 export function Assessment() {
  const navigate = useNavigate();
  const catalog = useResource(predictionService.symptoms);
+ const availability = useResource(predictionService.availability);
  const suggestions = items(catalog.data).map(value => typeof value === 'string' ? value : value.name).filter(Boolean);
  const steps = [
  {title:'Personal information',fields:[field('age','Age','number',{required:true,min:0,max:130,validate:value => Number.isInteger(Number(value)) || 'Enter an age in whole years.'}),field('gender','Gender','select',{required:true,options:gender}),field('pregnancyStatus','Pregnancy Status','select',{required:true,options:['Pregnant','Not Pregnant','Unsure','Not Applicable']})]},
  {title:'Symptoms',fields:[field('mainSymptoms','Main Symptoms','text',{required:true,suggestions,help:'Search for a symptom or type a description if it is not listed.'}),text('additionalSymptoms','Additional Symptoms'),field('severity','Symptom Severity','select',{options:['Mild','Moderate','Severe','Unsure']}),field('duration','Symptom Duration')]},
  {title:'Medical information',fields:[text('existingDiseases','Existing Diseases'),text('medicalHistory','Medical History'),text('currentMedications','Current Medications'),text('allergies','Allergies'),text('familyHistory','Family History')]},
  {title:'Lifestyle information',fields:[field('sleep','Sleep Patterns'),field('stress','Stress Levels'),field('activity','Physical Activity'),field('diet','Dietary Habits'),field('occupation','Occupation'),text('lifestyle','Lifestyle Information')]},
- {title:'Additional information',fields:[text('environment','Environmental Factors'),text('seasonal','Seasonal Changes'),text('other','Other Concerns')]},
+ {title:'Additional information',fields:[text('environment','Environmental Factors'),text('seasonal','Seasonal Changes'),text('other','Other Concerns'),field('consent','I consent to saving this assessment and processing the submitted symptoms','checkbox',{required:true})]},
  ];
- return <div className="stack"><PageHeader title="AI health assessment">Describe your symptoms and review your answers before submission.</PageHeader><Feedback title="Medical disclaimer">{disclaimer}</Feedback><div className="panel"><Wizard steps={steps} label="Predict" pendingLabel="Waiting for the assessment service…" submit={async values => {
+ return <div className="stack"><PageHeader title="AI health assessment">Describe your symptoms and review your answers before submission.</PageHeader><Feedback title="Medical disclaimer">{disclaimer}</Feedback>{availability.data?.available === false && <Feedback title="Prediction unavailable">{availability.data.reason} You can save your assessment to your history.</Feedback>}<div className="panel"><Wizard steps={steps} label={availability.data?.available === false ? 'Save assessment' : 'Predict'} pendingLabel="Waiting for the assessment service…" submit={async values => {
    const data = await predictionService.create(assessmentPayload(values));
    if (data?.emergencyWarning && data.id == null) throw new Error('Urgent safety warning: ' + data.emergencyWarning);
    if (data?.id == null) throw new Error(predictionMessage(data?.status));

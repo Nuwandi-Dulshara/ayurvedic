@@ -17,9 +17,9 @@ Vite writes the production build to `dist/`. Configure the host to serve `index.
 
 ## API integration
 
-Copy `.env.example` to `.env.local` to configure `VITE_API_BASE_URL` and optional public contact details. The routes and response fields used in `src/services/` are a proposed contract for the backend team. Authentication uses credentialed requests and the `XSRF-TOKEN` cookie with the `X-XSRF-TOKEN` header. The future backend must enforce role, consent and resource authorization, issue and expire sessions, validate uploads, and configure credentialed CORS when required. EventSource is prepared for authenticated conversation updates.
+Copy `.env.example` to `.env.local` to configure `VITE_API_BASE_URL` and optional public contact details. The local default is `http://localhost:8000/api/v1`. Follow the [backend setup](../backend/README.md) to start the API and migrate SQLite. Authentication uses credentialed requests and the `XSRF-TOKEN` cookie with the `X-XSRF-TOKEN` header. Conversation updates use an authenticated WebSocket.
 
-Backend integration is required for sign-in, registration, password recovery, contact submissions, directory data, assessments and results, recommendations, consultations, appointments, messages, records, notifications, profile changes, verification and administration. Model metrics and dataset reports require published evaluation artifacts. The assessment sends only normalized symptom-list input to the proposed model interface. Pregnancy and other context travel separately. The existing Stage A dataset does not support a reliable trained disease classifier.
+The application stores consented assessments and displays the model's availability status. Only symptom text is eligible for model input. Pregnancy status and other context travel separately. The Stage A dataset does not currently support a validated disease classifier or evaluation metrics.
 
 ## Photographs
 

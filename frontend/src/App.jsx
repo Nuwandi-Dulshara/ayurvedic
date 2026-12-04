@@ -27,6 +27,7 @@ const AdminVerification = adminPage('AdminVerification');
 const AuditLogs = adminPage('AuditLogs');
 const Catalog = adminPage('Catalog');
 const Datasets = adminPage('Datasets');
+const Enquiries = adminPage('Enquiries');
 const ModelPerformance = adminPage('ModelPerformance');
 const Models = adminPage('Models');
 const Reports = adminPage('Reports');
@@ -59,7 +60,7 @@ export function AppRoutes() {
        <Route path="predictions" element={<PredictionHistory />} /><Route path="predictions/:predictionId" element={<PredictionResult />} />
        <Route path="doctors" element={<FindDoctors patient />} /><Route path="doctors/:doctorId" element={<DoctorProfile patient />} />
        <Route path="consultations" element={<Consultations />} /><Route path="consultations/new" element={<RequestConsultation />} />
-       <Route path="appointments" element={<Appointments />} /><Route path="messages" element={<Messages />} /><Route path="records" element={<MedicalRecords />} />
+       <Route path="appointments" element={<Appointments />} /><Route path="messages" element={<Messages />} /><Route path="records" element={<MedicalRecords />} /><Route path="medical-records" element={<Navigate to="/patient/records" replace />} />
        <Route path="notifications" element={<Notifications />} /><Route path="profile" element={<Profile />} /><Route path="settings" element={<Settings />} />
      </Route>
    </Route>
@@ -69,6 +70,7 @@ export function AppRoutes() {
        <Route element={<Protected role="doctor" />}>
          <Route index element={<Navigate to="dashboard" replace />} /><Route path="dashboard" element={<Dashboard doctor />} /><Route path="consultations" element={<Consultations doctor />} />
          <Route path="patients" element={<DoctorPatients />} /><Route path="records" element={<DoctorRecords />} /><Route path="appointments" element={<Appointments doctor />} />
+         <Route path="patient-records" element={<Navigate to="/doctor/records" replace />} />
          <Route path="availability" element={<Availability />} /><Route path="messages" element={<Messages />} /><Route path="notes" element={<MedicalNotes />} />
          <Route path="notifications" element={<Notifications />} /><Route path="profile" element={<Profile doctor />} /><Route path="settings" element={<Settings />} />
        </Route>
@@ -80,7 +82,8 @@ export function AppRoutes() {
        <Route path="doctors" element={<AdminDoctors />} /><Route path="verification" element={<AdminVerification />} />
        <Route path="specializations" element={<Catalog type="specializations" />} /><Route path="diseases" element={<Catalog type="diseases" />} /><Route path="symptoms" element={<Catalog type="symptoms" />} />
        <Route path="datasets" element={<Datasets />} /><Route path="models" element={<Models />} /><Route path="model-performance" element={<ModelPerformance />} />
-       <Route path="consultations" element={<AdminConsultations />} /><Route path="reports" element={<Reports />} /><Route path="audit" element={<AuditLogs />} /><Route path="settings" element={<Settings />} />
+       <Route path="consultations" element={<AdminConsultations />} /><Route path="reports" element={<Reports />} /><Route path="audit" element={<AuditLogs />} /><Route path="enquiries" element={<Enquiries />} /><Route path="settings" element={<Settings />} />
+       <Route path="verifications" element={<Navigate to="/admin/verification" replace />} /><Route path="audit-logs" element={<Navigate to="/admin/audit" replace />} /><Route path="contact-enquiries" element={<Navigate to="/admin/enquiries" replace />} />
      </Route>
    </Route>
  </Routes></Suspense>;

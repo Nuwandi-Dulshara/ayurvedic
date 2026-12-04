@@ -21,6 +21,23 @@ export const id = value => encodeURIComponent(String(value));
 export const get = (path, params, signal) => request('get', path, { params, signal });
 export const post = (path, data) => request('post', path, { data });
 export const patch = (path, data) => request('patch', path, { data });
+export function subscribe(path, onUpdate) {
+  if (!baseURL || !window.WebSocket) return () => {};
+  const url = new URL(baseURL.replace(/\/$/, '') + path, window.location.origin);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  let socket;
+  const start = window.setTimeout(() => {
+    socket = new WebSocket(url);
+    socket.addEventListener('message', onUpdate);
+  }, 0);
+  return () => {
+    window.clearTimeout(start);
+    if (!socket) return;
+    socket.removeEventListener('message', onUpdate);
+    if (socket.readyState === WebSocket.OPEN) socket.close();
+    if (socket.readyState === WebSocket.CONNECTING) socket.addEventListener('open', () => socket.close(), { once: true });
+  };
+}
 export const download = (path, params) => request('get', path, { params, responseType: 'blob' });
 export function multipart(values) {
   const data = new FormData();
